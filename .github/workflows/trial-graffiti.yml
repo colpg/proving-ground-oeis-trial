@@ -1,0 +1,64 @@
+# A build trial for the open graph conjectures of Written on the Wall II: are the copies exactly what the
+# import writes, and do they build under the judge's Lean? Nothing here holds a secret, and the token can
+# only read this repository.
+name: trial-graffiti
+
+on:
+  push:
+    branches: [graffiti]
+    paths-ignore: ["**.md"]
+  pull_request:
+  # By hand, from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trial-graffiti-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_VERSION: "4.36.0"
+      # sha256 of lean-4.36.0-linux.tar.zst as published with the release, compared again here.
+      LEAN_SHA256: "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+      THEIR_COMMIT: "f606af160664c5a10952e9a957b100a1cd45bbeb"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: The statements are exactly what the import writes
+        # Their repository is read as data: fetched at the pinned commit and compared. Nothing of
+        # it is built or run.
+        run: |
+          set -euo pipefail
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/google-deepmind/formal-conjectures "$RUNNER_TEMP/theirs"
+          git -C "$RUNNER_TEMP/theirs" checkout --quiet "$THEIR_COMMIT"
+          python3 tools/import_wow.py --source "$RUNNER_TEMP/theirs" --check
+
+      - name: Install the pinned Lean release
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst" -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "${LEAN_SHA256}  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          # Outside the home directory: the sandbox hides home directories.
+          sudo mkdir -p /opt/lean
+          sudo tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C /opt/lean --strip-components=1
+          echo "/opt/lean/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib at the pinned revision, with its build cache
+        # The one step that runs a dependency's code with the network. It runs before anything
+        # of this goal is built, on a machine that is thrown away.
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          git diff --exit-code lake-manifest.json || { echo "fetching changed the pins"; exit 1; }
+
+      - name: Build the copies and the statements
+        # No answer is built here, only copies of their library and statement files, on a machine that is thrown away.
+        run: lake build

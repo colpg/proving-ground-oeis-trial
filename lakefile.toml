@@ -1,0 +1,13 @@
+name = "wow_trial"
+defaultTargets = ["Wow"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Copies of files of Formal Conjectures, made by tools/import_wow.py. The two options are those of
+# their lakefile that change what a file means.
+[[lean_lib]]
+name = "Wow"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
