@@ -146,7 +146,12 @@ and 6 at a proof or a type that the newer Mathlib reads differently.
 | 331631 | No goals to be solved |
 | 401006 | Application type mismatch: The argument |
 
-So a goal made from copies could offer about 326 open statements today. The 26 files that need a
+So a goal made from copies could offer 315 open statements today, not 326. **Correction, found when the
+first batch was laid out as a goal:** 11 of the 326, in 9 files (A053067, A070518, A071532, A086766,
+A102847, A107247, A113257, A113271, A116150), name a value that their file defines as `sorry` for the
+solver to supply. Their copies build, which is all this trial tested, but no answer to them can be
+judged: any proof rests on that `sorry`. Building is not the same as answerable, and the trial's
+tables above count only the first. The 26 files that need a
 definition from the staging area could follow if those few definitions were copied with them,
 which is a larger change than the four above and would have to be shown just as plainly.
 
