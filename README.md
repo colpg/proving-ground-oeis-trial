@@ -28,7 +28,7 @@ The workflow, on a GitHub-hosted machine that is thrown away afterwards:
 
 1. installs Lean 4.36.0, checked against its published hash;
 2. fetches Formal Conjectures at the pinned commit and Mathlib `v4.36.0`, with Mathlib's build
-   cache. The root package asks for Mathlib first, so its release wins over the older one that
+   cache. The root package asks for Mathlib last, so its release wins over the older one that
    Formal Conjectures asks for;
 3. builds their shared library, then each listed file by itself, and records what built, how long
    it took and the first error.

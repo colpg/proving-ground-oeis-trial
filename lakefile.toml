@@ -1,15 +1,15 @@
 name = "oeis_trial"
 defaultTargets = []
 
-# Mathlib first, at the release that matches the toolchain here. The statements' own repository
-# asks for an older one; the root package's choice wins.
-[[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.36.0"
-
 # The statements, at one commit. Nothing of theirs is copied into this repository.
 [[require]]
 name = "formal_conjectures"
 git = "https://github.com/google-deepmind/formal-conjectures"
 rev = "f606af160664c5a10952e9a957b100a1cd45bbeb"
+
+# Mathlib last, at the release that matches the toolchain here, so that its release and its own
+# dependencies take precedence over the older ones the statements' repository asks for.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
