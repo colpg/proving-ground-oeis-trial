@@ -2,3 +2,5 @@
 *.log
 report.json
 Ported/*.lean
+report_run*/
+__pycache__/

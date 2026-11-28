@@ -7,11 +7,12 @@ under the Lean release that the judge can run. It judges nothing and proves noth
 1. Does the shared library that every statement file imports still build? If it does, each file
    is built as it stands.
 2. If it does not: how many of the files stand on Mathlib alone? Each file is copied, at run time
-   and on the machine only, into Ported/ with three mechanical changes, and the copy is built:
+   and on the machine only, into Ported/ with four mechanical changes, and the copy is built:
      - the import of the shared library becomes an import of Mathlib;
      - an import of another OEIS file becomes an import of that file's copy;
      - the attribute entries that the shared library defines (`category`, `AMS`, `formal_proof`, `question`)
-       are removed, and any other attribute in the same list is kept.
+       are removed, and any other attribute in the same list is kept;
+     - a line that switches off one of the shared library's own linters is removed.
    No statement's text is touched, and nothing of theirs is committed to this repository. A file
    that uses anything else from the shared library is counted, by name of what it uses, and is
    not built.
@@ -27,6 +28,8 @@ UTIL_IMPORT = re.compile(r"^(public |public meta |meta )?import FormalConjecture
 OEIS_IMPORT = re.compile(r"^(public |public meta |meta )?import FormalConjectures\.OEIS\.«?(\d+)»?\s*$", re.M)
 OTHER_IMPORT = re.compile(r"^(?:public |public meta |meta )?import (?!Mathlib)(\S+)", re.M)
 ATTRIBUTES = re.compile(r"@\[([^\]]*)\](\s*)")
+# A linter option that the shared library defines, switched off before a statement on a line of its own.
+THEIR_OPTION = re.compile(r"^set_option linter\.style\.formal_proof_palomar \w+ in[ \t]*\n", re.M)
 # The entries of an attribute list that the shared library defines.
 THEIR_ATTRIBUTES = ("category", "AMS", "formal_proof", "question")
 # Things the shared library defines beyond the attribute. A file that uses one is not ported.
@@ -81,6 +84,7 @@ def port(number, done):
         done[number] = "no such file in their repository"; return done[number]
     text = open(src, encoding="utf-8").read()
     body = without_their_attributes(UTIL_IMPORT.sub(lambda m: (m.group(1) or "") + "import Mathlib", text))
+    body = THEIR_OPTION.sub("", body)
     for word in NEEDS_THEIRS:
         if word in OEIS_IMPORT.sub("", body):
             done[number] = "uses " + word.rstrip("("); return done[number]
