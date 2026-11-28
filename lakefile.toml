@@ -15,8 +15,8 @@ scope = "leanprover-community"
 rev = "v4.36.0"
 
 # Where the trial's second step writes its copies, on the machine that runs it. The repository
-# itself holds none. The options are the three of their lakefile that change what a file means.
+# itself holds none. The options are the two of their lakefile that change what a file means.
 [[lean_lib]]
 name = "Ported"
 globs = ["Ported.+"]
-leanOptions = { "pp.unicode.fun" = true, autoImplicit = false, relaxedAutoImplicit = false }
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
