@@ -67,15 +67,15 @@ A copy that built took 8.3 seconds at the median and 12.9 at the most. The nine 
 
 | OEIS | First error |
 | --- | --- |
-| 2897 | `Unknown constant `MvPolynomial.coeff`` |
-| 34693 | `unsolved goals` |
-| 38552 | `Unknown identifier `IsFundamentalDiscr`` |
-| 63880 | `Invalid field `IsPrimitive`: The environment does not contain `Set.IsPrimitive`, so it is not possible to proj` |
-| 103662 | `Unknown constant `Membership.mem.symm`` |
-| 185895 | `Unknown identifier `coeff`` |
-| 226163 | `Unknown constant `Nat.nth_prime_five_eq_thirteen`` |
-| 358684 | `No goals to be solved` |
-| 381355 | `Application type mismatch: The argument` |
+| 2897 | Unknown constant MvPolynomial.coeff |
+| 34693 | unsolved goals |
+| 38552 | Unknown identifier IsFundamentalDiscr |
+| 63880 | Invalid field IsPrimitive: The environment does not contain Set.IsPrimitive, so it is not possible t |
+| 103662 | Unknown constant Membership.mem.symm |
+| 185895 | Unknown identifier coeff |
+| 226163 | Unknown constant Nat.nth_prime_five_eq_thirteen |
+| 358684 | No goals to be solved |
+| 381355 | Application type mismatch: The argument |
 
 Some of these need a definition from the staging area that the file does not name
 (`IsFundamentalDiscr`, `Set.IsPrimitive`); others meet a name that Mathlib has changed.
@@ -92,7 +92,63 @@ Some of these need a definition from the staging area that the file does not nam
 
 Two of the earlier runs failed for reasons that were this trial's own and say nothing about the
 statements: one named modules in a form Lake does not read, one set an option Lake did not know.
-`open.txt` lists the 232 files that hold a statement tagged open; the same run can be made on them.
+
+## Result for the open statements (2026-11-28)
+
+Run [46162023062](https://github.com/colpg/proving-ground-oeis-trial/actions/runs/46162023062), the
+same trial on `open.txt`: the 232 files of the folder that hold at least one statement tagged
+`research open` at that commit. 23 of them are in the settled list too.
+
+| | Files | Open statements in them |
+| --- | --- | --- |
+| Hold an open statement | 232 | 392 |
+| Not copied: names the staging area directly | 2 | 2 |
+| Copies that built | 198 | 326 |
+| Copies that did not build | 32 | 64 |
+
+A copy that built took 7.0 seconds at the median and 21.8 at the most. Of the 32 that did not,
+26 stop at a name that only the staging area defines (`Nat.triangular`, `Nat.IsPractical`,
+`Nat.kthPrimorial`, the polygonal numbers, small facts about the n-th prime, `Set.HasDensity`),
+and 6 at a proof or a type that the newer Mathlib reads differently.
+
+| OEIS | First error |
+| --- | --- |
+| 2 | Invalid field HasDensity: The environment does not contain Set.HasDensity, so it is not possible to  |
+| 5153 | Unknown constant Nat.IsPractical |
+| 17666 | Unknown constant Nat.IsPractical |
+| 34693 | unsolved goals |
+| 38552 | Unknown identifier IsFundamentalDiscr |
+| 63880 | Invalid field IsPrimitive: The environment does not contain Set.IsPrimitive, so it is not possible t |
+| 103662 | Unknown constant Membership.mem.symm |
+| 108129 | Type mismatch: After simplification, term |
+| 110475 | unsolved goals |
+| 189409 | Unknown constant Nat.kthPrimorial |
+| 197630 | Unknown constant Nat.nth_prime_five_eq_thirteen |
+| 210186 | Unknown constant Nat.kthPrimorial |
+| 217317 | No goals to be solved |
+| 228425 | Unknown constant Nat.polygonalNumber |
+| 234694 | Unknown constant Nat.nth_prime_five_eq_thirteen |
+| 236097 | Unknown constant Nat.nth_prime_five_eq_thirteen |
+| 236566 | Unknown constant Nat.nth_prime_six_eq_seventeen |
+| 237413 | Unknown constant Nat.nth_prime_six_eq_seventeen |
+| 238585 | Unknown constant Nat.nth_prime_six_eq_seventeen |
+| 238902 | Invalid field IsTriangular: The environment does not contain Nat.IsTriangular, so it is not possible |
+| 240088 | Unknown constant Nat.triangular |
+| 242775 | Unknown constant Nat.nth_prime_five_eq_thirteen |
+| 251758 | Unknown constant Nat.kthPrimorial |
+| 253187 | Unknown constant Nat.polygonalNumber |
+| 255916 | Unknown constant Nat.generalizedPolygonalNumber |
+| 256544 | Unknown constant Nat.triangular |
+| 262403 | Unknown constant Nat.triangular |
+| 262446 | Unknown constant Nat.triangular |
+| 262813 | Unknown constant Nat.triangular |
+| 262880 | Unknown constant Nat.triangular |
+| 331631 | No goals to be solved |
+| 401006 | Application type mismatch: The argument |
+
+So a goal made from copies could offer about 326 open statements today. The 26 files that need a
+definition from the staging area could follow if those few definitions were copied with them,
+which is a larger change than the four above and would have to be shown just as plainly.
 
 ## Licence and credit
 

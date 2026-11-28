@@ -6,6 +6,8 @@ name: trial
 on:
   push:
     branches: [master]
+    # A change to the write-up alone starts no run.
+    paths-ignore: ["**.md"]
   # By hand, from the Actions tab.
   workflow_dispatch:
     inputs:
