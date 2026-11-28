@@ -1,0 +1,65 @@
+# Builds the settled OEIS statements of Formal Conjectures under the Lean release the judge runs,
+# on a throwaway machine, and reports which of them build. Nothing here holds a secret, and the
+# token can only read this repository.
+name: trial
+
+on:
+  push:
+    branches: [master]
+  # By hand, from the Actions tab.
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Build only the first N statements (0 for all)"
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trial-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LEAN_VERSION: "4.36.0"
+      # sha256 of lean-4.36.0-linux.tar.zst as published with the release, compared again here.
+      LEAN_SHA256: "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Lean release
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst" -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "${LEAN_SHA256}  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          sudo mkdir -p /opt/lean
+          sudo tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C /opt/lean --strip-components=1
+          echo "/opt/lean/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch the dependencies and Mathlib's build cache
+        # This runs the dependencies' own code, with the network. That is why it happens here,
+        # on a machine that is thrown away, and not on anyone's own.
+        run: |
+          set -euo pipefail
+          lake update
+          lake exe cache get || echo "the cache tool reported an error; the build below will say what is missing"
+          cat lake-manifest.json | python3 -c "import json,sys; [print(p['name'], p.get('rev','')[:12], p.get('inputRev')) for p in json.load(sys.stdin)['packages']]"
+
+      - name: Build each settled statement
+        run: python3 tools/trial.py --limit "${{ github.event.inputs.limit || '0' }}"
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: report
+          path: |
+            report.json
+            lake-manifest.json
+          if-no-files-found: warn
