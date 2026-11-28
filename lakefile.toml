@@ -13,3 +13,10 @@ rev = "f606af160664c5a10952e9a957b100a1cd45bbeb"
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
+
+# Where the trial's second step writes its copies, on the machine that runs it. The repository
+# itself holds none. The options are the three of their lakefile that change what a file means.
+[[lean_lib]]
+name = "Ported"
+globs = ["Ported.+"]
+leanOptions = { "pp.unicode.fun" = true, autoImplicit = false, relaxedAutoImplicit = false }
