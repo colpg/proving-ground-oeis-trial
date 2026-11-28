@@ -38,9 +38,61 @@ Nothing of theirs is copied into this repository. It judges nothing and proves n
 **Do not run this on a machine you care about.** Building a dependency runs that dependency's
 code, with the network.
 
-## Result
+## Result for the settled statements (2026-11-28)
 
-Not yet run. This section will say what the first run found.
+Run [46159805902](https://github.com/colpg/proving-ground-oeis-trial/actions/runs/46159805902), at
+commit `af7cf14` of this repository, Lean 4.36.0, Mathlib `v4.36.0`, Formal Conjectures `f606af1`.
+
+**As they stand, none of the files can be used.** Every statement file imports the repository's
+shared library, `FormalConjecturesUtil`, which imports all 266 files of its staging area for
+Mathlib. Under Mathlib `v4.36.0` that library does not build: 34 error lines in at least 17 files
+before the build stopped. 14 of them are lemmas that Mathlib has since taken in itself ("has
+already been declared"); the rest are changes in Mathlib's own names and proofs.
+
+**Copied on to Mathlib alone, 135 of the 145 build.** When the library fails, the script copies
+each file on the machine and makes four mechanical changes: the import of the shared library
+becomes an import of Mathlib; an import of another OEIS file becomes an import of its copy; the
+attribute entries the library defines (`category`, `AMS`, `formal_proof`, `question`) are dropped;
+and the line that switches off one of the library's linters is dropped. Every line that begins a
+theorem or a definition is the same in the copy as in the original.
+
+| | Files |
+| --- | --- |
+| Hold a settled statement | 145 |
+| Not copied: names the staging area directly | 1 |
+| Copies that built | 135 |
+| Copies that did not build | 9 |
+
+A copy that built took 8.3 seconds at the median and 12.9 at the most. The nine that did not:
+
+| OEIS | First error |
+| --- | --- |
+| 2897 | `Unknown constant `MvPolynomial.coeff`` |
+| 34693 | `unsolved goals` |
+| 38552 | `Unknown identifier `IsFundamentalDiscr`` |
+| 63880 | `Invalid field `IsPrimitive`: The environment does not contain `Set.IsPrimitive`, so it is not possible to proj` |
+| 103662 | `Unknown constant `Membership.mem.symm`` |
+| 185895 | `Unknown identifier `coeff`` |
+| 226163 | `Unknown constant `Nat.nth_prime_five_eq_thirteen`` |
+| 358684 | `No goals to be solved` |
+| 381355 | `Application type mismatch: The argument` |
+
+Some of these need a definition from the staging area that the file does not name
+(`IsFundamentalDiscr`, `Set.IsPrimitive`); others meet a name that Mathlib has changed.
+
+### What this does and does not show
+
+- It shows that most of the statements need nothing from Formal Conjectures but its bookkeeping,
+  and that under the judge's Lean they still elaborate.
+- It does not show that a copy means what the original means. The text of each statement is
+  unchanged, but it is read against a newer Mathlib, and a definition there could have changed
+  between the two releases. A goal made from copies would have to say so, and mark each
+  statement's fidelity `unreviewed` until someone has compared.
+- Nothing was judged. The settled statements are stated here without their proofs.
+
+Two of the earlier runs failed for reasons that were this trial's own and say nothing about the
+statements: one named modules in a form Lake does not read, one set an option Lake did not know.
+`open.txt` lists the 232 files that hold a statement tagged open; the same run can be made on them.
 
 ## Licence and credit
 

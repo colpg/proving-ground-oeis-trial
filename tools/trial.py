@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""trial.py [--limit N] [--budget SECONDS]
+"""trial.py [--list FILE] [--limit N] [--budget SECONDS]
 
 Two questions about the statement files named in statements.txt, answered on a throwaway machine
 under the Lean release that the judge can run. It judges nothing and proves nothing.
@@ -103,10 +103,12 @@ def port(number, done):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
+    ap.add_argument("--list", default="statements.txt", help="the file that names the statement files")
     ap.add_argument("--limit", type=int, default=0, help="take only the first N statement files")
     ap.add_argument("--budget", type=int, default=9000, help="stop starting new builds after this many seconds")
     a = ap.parse_args()
-    modules = [l.strip() for l in open(os.path.join(ROOT, "statements.txt"), encoding="utf-8") if l.strip()]
+    if os.path.basename(a.list) != a.list or not a.list.endswith(".txt"): sys.exit("--list names a .txt file in this repository's top directory")
+    modules = [l.strip() for l in open(os.path.join(ROOT, a.list), encoding="utf-8") if l.strip()]
     if a.limit: modules = modules[:a.limit]
     start = time.time()
     show = lambda row, name: print("%-8s %-46s %6.0fs  %s" % ("built" if row["built"] else "FAILED", name, row["seconds"], row["first_error"][:150]), flush=True)
@@ -136,7 +138,7 @@ def main():
     reasons = {}
     for why in not_ported.values():
         key = re.sub(r"OEIS \d+", "another OEIS file", why); reasons[key] = reasons.get(key, 0) + 1
-    summary = {"mode": mode, "base_built": base["built"], "base_errors": base["errors"], "statement_files": len(modules),
+    summary = {"list": a.list, "mode": mode, "base_built": base["built"], "base_errors": base["errors"], "statement_files": len(modules),
                "not_ported": len(not_ported), "not_ported_reasons": reasons, "tried": len(rows), "built": built,
                "failed": len(rows) - built, "not_tried_for_time": skipped, "seconds": round(time.time() - start)}
     json.dump({"summary": summary, "base": base, "not_ported": not_ported, "rows": rows},

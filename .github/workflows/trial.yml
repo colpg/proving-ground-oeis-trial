@@ -12,6 +12,11 @@ on:
       limit:
         description: "Build only the first N statements (0 for all)"
         default: "0"
+      list:
+        description: "statements.txt (files with a settled statement) or open.txt (files with an open one)"
+        type: choice
+        options: ["statements.txt", "open.txt"]
+        default: "statements.txt"
 
 permissions:
   contents: read
@@ -51,8 +56,12 @@ jobs:
           lake exe cache get || echo "the cache tool reported an error; the build below will say what is missing"
           cat lake-manifest.json | python3 -c "import json,sys; [print(p['name'], p.get('rev','')[:12], p.get('inputRev')) for p in json.load(sys.stdin)['packages']]"
 
-      - name: Build each settled statement
-        run: python3 tools/trial.py --limit "${{ github.event.inputs.limit || '0' }}"
+      - name: Build each listed statement file
+        # The inputs reach the shell as variables, never as text of the command.
+        env:
+          TRIAL_LIST: ${{ github.event.inputs.list || 'statements.txt' }}
+          TRIAL_LIMIT: ${{ github.event.inputs.limit || '0' }}
+        run: python3 tools/trial.py --list "$TRIAL_LIST" --limit "$TRIAL_LIMIT"
 
       - name: Keep the report
         if: always()
